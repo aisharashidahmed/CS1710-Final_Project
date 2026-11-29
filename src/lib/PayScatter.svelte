@@ -33,6 +33,9 @@
 	// On log scales, gridlines sit at powers of 10, so each one is 10× the last.
 	let xTicks = $derived(linear ? x.ticks(6) : [10000, 100000]);
 	let yTicks = $derived(linear ? y.ticks(6) : [1e5, 1e6, 1e7, 1e8]);
+	let ratioIntensity = $derived(
+		d3.scaleLog().domain(d3.extent(data, (d) => d.ratio)).range([0.25, 0.95]).clamp(true)
+	);
 
 	// Reference lines: every company on a line has the same pay ratio (CEO pay = ratio × worker pay).
 	// Each line ends where it leaves the plot, at the right edge or the top.
@@ -89,6 +92,12 @@
 	<button type="button" class:on={linear} onclick={() => (linear = true)}>Regular scale</button>
 </div>
 
+<p class="ratio-key">
+	Pay ratio:
+	<i class="ratio-sample lower" aria-hidden="true"></i> lighter = smaller
+	<i class="ratio-sample higher" aria-hidden="true"></i> darker = larger
+</p>
+
 <div class="scatter chart" bind:this={wrapper} style:--duration="{DURATION}ms">
 	<svg viewBox="0 0 {width} {height}">
 		<defs>
@@ -133,8 +142,8 @@
 				class="dot"
 				style:transform="translate({x(d.workerPay)}px, {y(d.ceoPay)}px)"
 				r="4"
-				fill="var(--company)"
-				fill-opacity="0.6"
+				fill="var(--company-dark)"
+				fill-opacity={ratioIntensity(d.ratio)}
 				stroke="#fff"
 				stroke-width="0.75"
 				onmouseenter={(e) => showTip(e, d)}
@@ -249,6 +258,28 @@
 		border: 1px solid #bbb;
 		border-radius: 999px;
 		overflow: hidden;
+	}
+	.ratio-key {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		margin: 0 0 0.35rem;
+		font-size: 0.8rem;
+		color: #555;
+	}
+	.ratio-sample {
+		width: 0.65rem;
+		height: 0.65rem;
+		border-radius: 50%;
+		background: var(--company-dark);
+	}
+	.ratio-sample.lower {
+		opacity: 0.25;
+		margin-left: 0.15rem;
+	}
+	.ratio-sample.higher {
+		opacity: 0.95;
+		margin-left: 0.2rem;
 	}
 	.scale-toggle button {
 		border: none;
