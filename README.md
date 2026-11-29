@@ -12,7 +12,7 @@ Since 2018, U.S. public companies have had to report their CEO's pay and their m
 2. **Has it always been this big?** The U.S. pay ratio from 1965 to 2024, next to falling union membership.
 3. **Which sectors have the biggest gaps, and how do companies in the same sector compare?**
 4. **Is the gap caused by high CEO pay or low worker pay?** It can be either (Amazon vs. McDonald's).
-5. **Who is paid below the poverty line?** The 34 companies whose median worker earns under the poverty line. *Planned:* how much of that pay basic needs (housing, food, transportation, health care) would take.
+5. **Who is paid below the poverty line?** The 34 companies whose median worker earns under the poverty line, and how much of a median worker's pay basic needs (housing, food, transportation, health care) would take, compared with the CEO's.
 6. **Where did the money go?** Since 1973, productivity has grown much faster than pay. A profit-sharing chart shows what each worker would get if a company shared part of its 2021 profit.
 
 Questions we dropped or changed along the way:
@@ -24,7 +24,7 @@ Questions we dropped or changed along the way:
 - **AFL-CIO Executive Paywatch** (Kaggle copy): CEO pay, median worker pay and pay ratio for 492 S&P 500 companies, fiscal year 2021
 - **Economic Policy Institute**, State of Working America Data Library: U.S. CEO-to-worker pay ratio, union membership, productivity and pay, 1948–2024
 - **SEC EDGAR annual reports (10-K)**: 2021 profit and employee counts for 43 companies
-- **Bureau of Labor Statistics**, Consumer Expenditure Survey 2021: household spending on basic needs by income group (for the planned basic-needs view)
+- **Bureau of Labor Statistics**, Consumer Expenditure Survey 2021: household spending on basic needs by income group
 
 Every field is described in [`DATA.md`](DATA.md); where each raw file came from is in [`data/raw/README.md`](data/raw/README.md).
 
@@ -54,7 +54,7 @@ The site is one scrolling story page:
 | Part 2 · History: U.S. pay ratio and union membership, 1965–2024, linked hover, law markers | Working D3 chart |
 | Part 3 · Sectors: sector bar chart + company dot plot (hover links, click filters, log/regular scale) | Working D3 chart |
 | Part 4 · CEO or worker pay: scatterplot + workdays card, slope chart of CEO pay rank vs. ratio rank | Working D3 charts |
-| Part 5 · Poverty line: 34 companies whose median worker is below the poverty line | Working |
+| Part 5 · Poverty line: ranked bars of the 34 companies below the poverty line, and basic needs as a share of pay (worker vs. CEO) | Working D3 charts |
 | Main point: lowest vs. highest ratio company in each sector | Working D3 chart |
 | Where did the money go?: productivity vs. pay since 1948, then a profit-sharing river for 43 companies (search, 0–100% slider) | Working D3 charts |
 | Pay receipt (novel view) with image download | Working |
