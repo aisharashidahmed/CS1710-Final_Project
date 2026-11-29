@@ -241,10 +241,9 @@
 		<p class="kicker">Part 5 · Poverty line</p>
 		<h2>At 34 companies, the median worker is paid below the poverty line</h2>
 		<p>
-			The poverty line for a family of four was <strong>$26,500</strong> in 2021. At <strong>34</strong> S&amp;P 500
-			companies, the <span class="worker">median worker</span> earned less than that. Each card is
-			one of those companies, with its <span class="worker">worker's pay</span> next to its
-			<span class="ceo">CEO's pay</span>.
+			The bars rank these companies by median worker pay. The vertical line marks the 2021 federal
+			poverty guideline for a family of four, making it visible how far each company's median worker
+			falls below it.
 		</p>
 		{#if data}
 			<PovertyCards {data} />

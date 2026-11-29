@@ -1,206 +1,364 @@
 <script>
-	import { money, moneyShort, ratioLabel } from '#lib/data.js';
+	import * as d3 from 'd3';
+	import Tooltip from '#lib/Tooltip.svelte';
+	import { money, ratioLabel } from '#lib/data.js';
+	import { DURATION } from '#lib/motion.js';
 
 	let { data } = $props();
-	let selectedSector = $state('All sectors');
+
+	const POVERTY_LINE = 26500;
+	const width = 900;
+	const margin = { top: 92, right: 28, bottom: 52, left: 238 };
+	const rowHeight = 16;
+	const barHeight = 8;
+
+	let selectedSector = $state('Show All');
+	let hoveredTicker = $state(null);
+	let tip = $state(null);
+	let wrapper;
+	let axisG = $state();
 
 	let poorCompanies = $derived(
-		data.filter((company) => company.belowPoverty || company.workerPay < 26500)
-			.sort((a, b) => a.workerPay - b.workerPay)
+		data
+			.filter((company) => company.workerPay < POVERTY_LINE)
+			.sort((a, b) => a.workerPay - b.workerPay || a.company.localeCompare(b.company))
 	);
+
 	let sectors = $derived(
 		[...new Set(poorCompanies.map((company) => company.sector))].sort((a, b) =>
 			a.localeCompare(b)
 		)
 	);
+
 	let displayed = $derived(
-		selectedSector === 'All sectors'
+		selectedSector === 'Show All'
 			? poorCompanies
 			: poorCompanies.filter((company) => company.sector === selectedSector)
 	);
+
 	let consumerCount = $derived(
 		poorCompanies.filter((company) => company.sector === 'Consumer Discretionary').length
 	);
 
+	let plotHeight = $derived(displayed.length * rowHeight);
+	let height = $derived(margin.top + plotHeight + margin.bottom);
+	let x = $derived(
+		d3
+			.scaleLinear()
+			.domain([0, POVERTY_LINE])
+			.range([margin.left, width - margin.right])
+	);
+	let thresholdX = $derived(x(POVERTY_LINE));
+
+	$effect(() => {
+		if (!axisG) return;
+		d3.select(axisG)
+			.transition()
+			.duration(DURATION)
+			.call(
+				d3
+					.axisBottom(x)
+					.tickValues([0, 5000, 10000, 15000, 20000, 25000, POVERTY_LINE])
+					.tickFormat((value) => (value === 0 ? '$0' : money(value)))
+			);
+	});
+
+	function showTip(event, company) {
+		hoveredTicker = company.ticker;
+		const bounds = wrapper.getBoundingClientRect();
+		const point = event.currentTarget?.getBoundingClientRect();
+		const px = point ? point.right - bounds.left : event.clientX - bounds.left;
+		const py = point ? point.top - bounds.top : event.clientY - bounds.top;
+		tip = {
+			company,
+			x: px,
+			y: py,
+			flip: px > bounds.width - 260,
+			extra: `${money(POVERTY_LINE - company.workerPay)} below the poverty threshold`
+		};
+	}
+
+	function clearTip(ticker) {
+		if (hoveredTicker === ticker) hoveredTicker = null;
+		tip = null;
+	}
+
 	function reset() {
-		selectedSector = 'All sectors';
+		selectedSector = 'Show All';
+		hoveredTicker = null;
+		tip = null;
 	}
 </script>
 
-<div class="poverty-grid">
-	<div class="poverty-head">
-		<div class="summary">
-			<strong>{consumerCount} of {poorCompanies.length}</strong>
-			<span>are in Consumer Discretionary</span>
+<div class="poverty-chart">
+	<div class="chart-controls">
+		<div class="filter">
+			<label for="poverty-sector">Sector</label>
+			<select
+				id="poverty-sector"
+				bind:value={selectedSector}
+				onchange={() => {
+					hoveredTicker = null;
+					tip = null;
+				}}
+			>
+				<option value="Show All">Show all sectors</option>
+				{#each sectors as sector}
+					<option value={sector}>{sector}</option>
+				{/each}
+			</select>
+			{#if selectedSector !== 'Show All'}
+				<button type="button" onclick={reset}>Show all sectors</button>
+			{/if}
 		</div>
-		<p class="threshold">
-			2021 federal poverty guideline for a family of four: <strong>$26,500.</strong>
-		</p>
+		<span class="count" aria-live="polite">{displayed.length} companies</span>
 	</div>
 
-	<div class="controls">
-		<label for="poverty-sector">Sector</label>
-		<select id="poverty-sector" bind:value={selectedSector}>
-			<option>All sectors</option>
-			{#each sectors as sector}
-				<option value={sector}>{sector}</option>
+	<div class="pattern-note" aria-label="{consumerCount} of {poorCompanies.length} companies are in Consumer Discretionary">
+		<span class="sample consumer" aria-hidden="true"></span>
+		<span><strong>{consumerCount} of {poorCompanies.length}</strong> companies are in Consumer Discretionary</span>
+		<span class="sample other" aria-hidden="true"></span>
+		<span>Other sectors</span>
+	</div>
+
+	<div class="chart" bind:this={wrapper}>
+		<svg
+			viewBox="0 0 {width} {height}"
+			role="img"
+			aria-label="Ranked horizontal bar chart of median worker pay at companies below the 2021 poverty guideline"
+		>
+			<text class="takeaway" x={margin.left} y="26">
+				These workers are below the poverty guideline.
+			</text>
+			<text class="takeaway-detail" x={margin.left} y="48">
+				Some are dramatically farther below it than others.
+			</text>
+
+			<g bind:this={axisG} class="x-axis" transform="translate(0, {margin.top - 12})" />
+
+			<line
+				class="poverty-line"
+				x1={thresholdX}
+				x2={thresholdX}
+				y1={margin.top - 2}
+				y2={margin.top + plotHeight}
+			/>
+			<text class="threshold-label" x={thresholdX - 6} y={margin.top - 29} text-anchor="end">
+				<tspan x={thresholdX - 6}>2021 federal poverty guideline</tspan>
+				<tspan x={thresholdX - 6} dy="15">family of four — $26,500</tspan>
+			</text>
+
+			{#each displayed as company, i (company.ticker)}
+				{@const y = margin.top + i * rowHeight + (rowHeight - barHeight) / 2}
+				{@const isConsumer = company.sector === 'Consumer Discretionary'}
+				{@const dimmed = hoveredTicker && hoveredTicker !== company.ticker}
+				<text
+					class="company-name"
+					class:highlighted={hoveredTicker === company.ticker}
+					x={margin.left - 10}
+					y={y + barHeight + 1}
+					text-anchor="end"
+				>
+					{company.company}
+				</text>
+				<rect
+					class="bar"
+					class:consumer={isConsumer}
+					class:dimmed
+					role="button"
+					tabindex="0"
+					aria-label={`${company.company}, ${company.sector}, median worker pay ${money(company.workerPay)}, ${money(POVERTY_LINE - company.workerPay)} below the poverty threshold, CEO compensation ${money(company.ceoPay)}, CEO-to-worker pay ratio ${ratioLabel(company.ratio)}`}
+					x={margin.left}
+					y={y}
+					width={Math.max(2, x(company.workerPay) - margin.left)}
+					height={barHeight}
+					rx="2"
+					onmouseenter={(event) => showTip(event, company)}
+					onmousemove={(event) => showTip(event, company)}
+					onmouseleave={() => clearTip(company.ticker)}
+					onfocus={(event) => showTip(event, company)}
+					onblur={() => clearTip(company.ticker)}
+					onkeydown={(event) => {
+						if (event.key === 'Escape') clearTip(company.ticker);
+					}}
+				/>
 			{/each}
-		</select>
-		<button type="button" onclick={reset} disabled={selectedSector === 'All sectors'}>
-			Show all sectors
-		</button>
-		<span class="count" aria-live="polite">
-			{displayed.length} {displayed.length === 1 ? 'company' : 'companies'} displayed
-		</span>
-	</div>
-
-	<div class="cards" aria-label="Companies below the 2021 poverty line">
-		{#each displayed as company (company.ticker)}
-			<article class="company-card">
-				<div class="card-top">
-					<h3>{company.company}</h3>
-					<span class="sector">{company.sector}</span>
-				</div>
-				<div class="pay-row">
-					<span class="label">Median worker</span>
-					<strong class="worker">{money(company.workerPay)}</strong>
-				</div>
-				<div class="pay-row">
-					<span class="label">CEO total pay</span>
-					<strong class="ceo">{moneyShort(company.ceoPay)}</strong>
-				</div>
-				<div class="ratio">CEO-to-worker pay ratio: <strong>{ratioLabel(company.ratio)}</strong></div>
-			</article>
-		{/each}
+		</svg>
+		<Tooltip {tip} />
 	</div>
 </div>
 
 <style>
-	.poverty-grid {
-		margin-top: 1rem;
+	.poverty-chart {
+		margin-top: 1.25rem;
 	}
-	.poverty-head {
+
+	.chart-controls {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
-		margin-bottom: 0.75rem;
+		gap: 0.75rem;
+		margin-bottom: 0.55rem;
 	}
-	.summary {
-		display: flex;
-		flex-direction: column;
-		padding: 0.75rem 1rem;
-		background: var(--company);
-		border-left: 4px solid var(--company-dark);
-		border-radius: 4px;
-		min-width: 220px;
-	}
-	.summary strong {
-		font-size: 1.15rem;
-	}
-	.summary span {
-		font-size: 0.88rem;
-	}
-	.threshold {
-		margin: 0;
-		text-align: right;
-		font-size: 0.95rem;
-	}
-	.controls {
+
+	.filter {
 		display: flex;
 		align-items: center;
-		gap: 0.55rem;
-		margin: 0.75rem 0;
 		flex-wrap: wrap;
+		gap: 0.55rem;
 	}
-	.controls label {
+
+	.filter label {
 		font-weight: 700;
 	}
-	select {
+
+	select,
+	button {
 		min-height: 36px;
-		padding: 0.35rem 2rem 0.35rem 0.6rem;
+		padding: 0.35rem 0.65rem;
 		border: 1px solid #bbb;
 		border-radius: 4px;
 		background: var(--card);
 		font: inherit;
 		font-size: 0.85rem;
 	}
-	button:disabled {
-		opacity: 0.45;
-		cursor: default;
+
+	button {
+		cursor: pointer;
 	}
+
+	button:hover {
+		background: var(--ceo-tint);
+	}
+
 	.count {
-		margin-left: auto;
 		font-size: 0.85rem;
 		color: #666;
 	}
-	.cards {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0.75rem;
-	}
-	.company-card {
-		border: 1px solid #d8cdb9;
-		border-top: 4px solid var(--company);
-		background: var(--card);
-		border-radius: 5px;
-		padding: 0.8rem;
-	}
-	.card-top {
-		min-height: 3.25rem;
-		padding-bottom: 0.45rem;
-		border-bottom: 1px solid #d8cdb9;
-	}
-	h3 {
-		margin: 0 0 0.2rem;
-		font-size: 0.95rem;
-		line-height: 1.25;
-	}
-	.sector {
-		color: var(--sector-dark);
-		font-size: 0.75rem;
-	}
-	.pay-row {
+
+	.pattern-note {
 		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 0.5rem;
-		margin-top: 0.55rem;
-	}
-	.label {
-		color: #666;
-		font-size: 0.78rem;
-	}
-	.pay-row strong {
-		font-size: 1rem;
-		white-space: nowrap;
-	}
-	.ratio {
-		margin-top: 0.7rem;
-		padding-top: 0.55rem;
-		border-top: 1px solid #d8cdb9;
-		font-size: 0.78rem;
+		align-items: center;
+		gap: 0.45rem;
+		margin: 0 0 0.5rem;
+		padding: 0.25rem 0;
+		font-size: 0.9rem;
 		color: #555;
 	}
-	@media (max-width: 900px) {
-		.cards {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
+
+	.pattern-note strong {
+		color: var(--company-dark);
+	}
+
+	.sample {
+		width: 12px;
+		height: 12px;
+		border-radius: 2px;
+	}
+
+	.sample.consumer {
+		background: var(--company-dark);
+	}
+
+	.sample.other {
+		margin-left: 0.75rem;
+		background: #8a8a82;
+	}
+
+	.chart {
+		position: relative;
+		overflow-x: auto;
+		overflow-y: hidden;
+	}
+
+	svg {
+		display: block;
+		width: 100%;
+		min-width: 760px;
+		height: auto;
+	}
+
+	.takeaway {
+		fill: #111;
+		font-size: 18px;
+		font-weight: 800;
+	}
+
+	.takeaway-detail {
+		fill: #666;
+		font-size: 13px;
+	}
+
+	.threshold-label {
+		fill: #222;
+		font-size: 12px;
+		font-weight: 800;
+	}
+
+	.poverty-line {
+		stroke: #111;
+		stroke-width: 2.5;
+	}
+
+	.x-axis {
+		font-size: 11px;
+		color: #666;
+	}
+
+	.company-name {
+		fill: #333;
+		font-size: 10.5px;
+		transition:
+			fill 120ms ease,
+			opacity 120ms ease;
+	}
+
+	.company-name.highlighted {
+		fill: #111;
+		font-weight: 800;
+	}
+
+	.bar {
+		fill: #8a8a82;
+		cursor: crosshair;
+		outline: none;
+		transition:
+			opacity 120ms ease,
+			fill 120ms ease;
+	}
+
+	.bar.consumer {
+		fill: var(--company-dark);
+	}
+
+	.bar.dimmed {
+		opacity: 0.15;
+	}
+
+	.bar:hover,
+	.bar:focus {
+		stroke: #111;
+		stroke-width: 2;
+	}
+
+	@media (max-width: 640px) {
+		.chart-controls {
+			align-items: flex-start;
+		}
+
+		.pattern-note {
+			flex-wrap: wrap;
+		}
+
+		.count {
+			white-space: nowrap;
 		}
 	}
-	@media (max-width: 640px) {
-		.poverty-head {
-			align-items: stretch;
-			flex-direction: column;
-		}
-		.threshold {
-			text-align: left;
-		}
-		.cards {
-			grid-template-columns: 1fr;
-		}
-		.count {
-			width: 100%;
-			margin-left: 0;
+
+	@media (prefers-reduced-motion: reduce) {
+		.bar,
+		.company-name {
+			transition: none;
 		}
 	}
 </style>
