@@ -57,7 +57,7 @@ The site is one scrolling story page:
 | Part 5 · Poverty line: ranked bars of the 34 companies below the poverty line, and basic needs as a share of pay (worker vs. CEO) | Working D3 charts |
 | Main point: lowest vs. highest ratio company in each sector | Working D3 chart |
 | Where did the money go?: productivity vs. pay since 1948, then a profit-sharing river for 43 companies (search, 0–100% slider) | Working D3 charts |
-| Pay receipt (novel view) with image download | Working |
+| Pay receipt (novel view) with image download, plus a bargaining kit for the same company: sector peer strip, raise calculator, research links and questions, printable draft proposal | Working |
 | Take action | Text |
 
 The site uses three sources: the Kaggle copy of AFL-CIO Executive Paywatch (492 S&P 500 companies, fiscal year 2021), the Economic Policy Institute's State of Working America Data Library (U.S. history, 1948–2024), and company profit and employee counts from 10-K annual reports on SEC EDGAR (43 companies). Every field is described in [`DATA.md`](DATA.md).
@@ -132,6 +132,11 @@ src/lib/               charts and helpers
   ProductivityPay.svelte  productivity vs. pay, 1948–2024
   ProfitRiver.svelte   profit-sharing river (search + slider)
   PayReceipt.svelte    pay receipt (novel view)
+  BargainingKit.svelte bargaining kit under the receipt (priority, raise calculator)
+  BargainingKitPeers.svelte  sector peer strip with the after-raise ghost dot
+  BargainingKitResearch.svelte  links to SEC, NLRB and OSHA records, question bank
+  BargainingKitDraft.svelte  draft proposal form, preview, print and copy
+  BargainingKitMath.js formulas, question rules and research links for the kit
   Tooltip.svelte       hover details
   Placeholder.svelte   loading boxes
 ```

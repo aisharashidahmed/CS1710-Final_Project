@@ -68,6 +68,8 @@ Source: each company's annual report (10-K) on SEC EDGAR, gathered by hand (`dat
 | `ceo_pay` | dollars | From `companies.csv` |
 | `note` | text | A caveat shown next to the company in the chart (only Berkshire Hathaway has one) |
 
+The bargaining kit under the pay receipt prices a raise as raise × `employees` and compares it with `net_income`. This assumes every employee gets the same raise as the median worker, which the page states next to the number.
+
 Left out of `profits.csv` (reasons in `scripts/clean-profits.js`): franchise companies whose employee counts miss franchise workers (McDonald's, Yum! Brands, Domino's), companies with most workers outside the U.S. (Coca-Cola, PepsiCo, P&G, Pfizer, Visa, Oracle), and hotels (Marriott, Hilton).
 
 ## `necessities.csv`: one row per household income group (5 rows)
