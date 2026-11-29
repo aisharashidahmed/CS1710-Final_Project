@@ -2,6 +2,7 @@
 	import * as d3 from 'd3';
 	import { untrack } from 'svelte';
 	import CompanySearch from '#lib/CompanySearch.svelte';
+	import BargainingKit from '#lib/BargainingKit.svelte';
 	import { money, ratioLabel } from '#lib/data.js';
 	import {
 		REFERENCE_YEAR,
@@ -405,6 +406,9 @@
 				<p class="status" role="status">{status}</p>
 			</div>
 		</div>
+
+		<!-- The same pick drives the bargaining kit, so the reader chooses a company once. -->
+		<BargainingKit company={picked} {data} />
 	{:else}
 		<p class="meta">No company data is available.</p>
 	{/if}
