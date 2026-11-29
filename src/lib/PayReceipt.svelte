@@ -21,6 +21,15 @@
 	let picked = $state.raw(untrack(() => data?.find((d) => d.ticker === 'AMZN') ?? data?.[0] ?? null));
 	let n = $derived(receiptNumbers(picked));
 	let status = $state('');
+
+	// The bargaining kit's "Change company" button brings the reader back to this search box.
+	let searchBox;
+	function focusSearch() {
+		const input = searchBox?.querySelector('input');
+		if (!input) return;
+		searchBox.scrollIntoView({ block: 'center' });
+		input.focus({ preventScroll: true });
+	}
 	let busy = $state(false);
 
 	// Unit chart: worker-years = CEO total pay ÷ median worker pay (not rounded).
@@ -310,7 +319,9 @@
 </script>
 
 <div class="wrap">
-	<CompanySearch {data} label="Pick a company" selected={picked} onpick={(c) => ((picked = c), (status = ''))} />
+	<div bind:this={searchBox}>
+		<CompanySearch {data} label="Pick a company" selected={picked} onpick={(c) => ((picked = c), (status = ''))} />
+	</div>
 
 	{#if picked}
 		<div class="layout">
@@ -408,7 +419,7 @@
 		</div>
 
 		<!-- The same pick drives the bargaining kit, so the reader chooses a company once. -->
-		<BargainingKit company={picked} {data} />
+		<BargainingKit company={picked} {data} onchangecompany={focusSearch} />
 	{:else}
 		<p class="meta">No company data is available.</p>
 	{/if}

@@ -20,7 +20,7 @@
 
 	// Bargaining Kit, shown under the pay receipt. The company picked in the receipt's search
 	// box drives every part: peer strip, raise calculator, research links and the draft proposal.
-	let { company, data } = $props();
+	let { company, data, onchangecompany } = $props();
 
 	const id = $props.id();
 
@@ -66,6 +66,14 @@
 		<p class="intro">
 			Use your company's numbers to compare with competitors, price a raise, check the latest figures and draft a
 			proposal to bring to your coworkers.
+		</p>
+		<p class="using">
+			<span class="using-label">Company</span>
+			<strong>{company.company}</strong>
+			<span class="from">from your pay receipt above</span>
+			{#if onchangecompany}
+				<button type="button" onclick={onchangecompany}>Change company</button>
+			{/if}
 		</p>
 
 		<!-- 1. Priority -->
@@ -217,6 +225,31 @@
 	}
 	.part {
 		margin: 2rem 0 0;
+	}
+	/* Names the company the whole kit uses, so it is clear it comes from the receipt. */
+	.using {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.3rem 0.6rem;
+		margin: 0;
+		padding: 0.6rem 0.9rem;
+		background: var(--card);
+		border-left: 4px solid var(--company-dark);
+		border-radius: 4px;
+	}
+	.using-label {
+		font-size: 0.8rem;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: #555;
+	}
+	.using strong {
+		color: var(--company-dark);
+	}
+	.from {
+		color: #555;
+		font-size: 0.95rem;
 	}
 	h4,
 	legend {
