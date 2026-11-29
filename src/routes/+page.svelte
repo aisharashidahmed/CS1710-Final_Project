@@ -336,6 +336,12 @@
 				<strong>Compare it to competitors</strong> in the same sector, using the charts above.
 			</li>
 			<li>
+				<strong>Prepare with the bargaining kit.</strong> Pick your company on the
+				<a href="#receipt">pay receipt</a>; the kit below it uses the same company. Choose what
+				matters most to your coworkers, price a raise, use the links to check the latest numbers,
+				then print the one-page draft and ask coworkers to sign it.
+			</li>
+			<li>
 				<strong>Bring the comparison to the table.</strong> If a competitor pays fairly, a smaller gap
 				is possible.
 			</li>
