@@ -42,10 +42,10 @@
 	let ceoShare = $derived(ceoGroup ? ceoGroup.necessities / picked.ceoPay : 0);
 
 	const width = 820;
-	const height = 470;
+	const height = 392;
 	const plot = { x: 190, width: 570, payHeight: 38, needsHeight: 38 };
-	const workerY = { pay: 142, needs: 188 };
-	const ceoY = { pay: 305, needs: 351 };
+	const workerY = { pay: 62, needs: 108 };
+	const ceoY = { pay: 252, needs: 298 };
 
 	let workerScale = $derived(
 		d3.scaleLinear()
@@ -286,7 +286,7 @@
 	.legend-item { display: inline-flex; align-items: center; gap: 0.35rem; }
 	.swatch { width: 12px; height: 12px; border-radius: 2px; }
 	.chart { position: relative; }
-	svg { display: block; width: 100%; height: auto; min-height: 420px; }
+	svg { display: block; width: 100%; height: auto; }
 	.person { font-size: 17px; font-weight: 800; }
 	.worker-person { fill: var(--worker); }
 	.ceo-person { fill: var(--ceo); }

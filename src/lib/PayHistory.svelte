@@ -13,8 +13,8 @@
 	const right = width - margin.right;
 
 	// Panel heights, top to bottom. The gap leaves room for the second panel's title.
-	const ratioPanel = { top: margin.top, bottom: 250 };
-	const unionPanel = { top: 300, bottom: 440 };
+	const ratioPanel = { top: margin.top, bottom: 215 };
+	const unionPanel = { top: 258, bottom: 368 };
 	const height = unionPanel.bottom + margin.bottom;
 
 	const x = d3

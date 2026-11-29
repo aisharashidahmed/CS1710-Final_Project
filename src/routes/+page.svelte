@@ -248,6 +248,11 @@
 		{#if data}
 			<PovertyCards {data} />
 		{/if}
+		<h3 class="sub-heading">Does the paycheck cover the basics?</h3>
+		<p>
+			Housing, food, transportation and health care, next to each person's yearly pay. Pick a
+			company to compare its median worker with its CEO.
+		</p>
 		{#if data && necessities}
 			<NecessitiesCard {data} {necessities} />
 		{/if}
