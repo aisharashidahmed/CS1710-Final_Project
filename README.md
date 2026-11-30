@@ -115,6 +115,12 @@ src/routes/+page.svelte  the story page and shared chart state
 src/lib/               charts and helpers
   data.js              loads every CSV in static/data/, formatting helpers
   Hook.svelte          live pay counter
+  shift-theme.css      One Shift theme: colors (night, paper, ink, clock amber, sky) and fonts
+  shiftClock.js        One Shift time math: the data clock (when the CEO has earned the worker's year)
+  PunchClock.svelte    clock-in screen: wall clock, time card, company switch, live counters
+  ShiftBar.svelte      9 AM–5 PM shift bar with section ticks and the walking worker
+  ChapterBreak.svelte  dark flip-clock break between chapters
+  SkyBackground.svelte page background that moves from dawn to dusk as the reader scrolls
   TimelineStory.svelte scroll story around the timeline
   PyramidTimeline.svelte  start-year timeline (unit chart)
   TimeCompare.svelte   years, careers and CEO time for one company
