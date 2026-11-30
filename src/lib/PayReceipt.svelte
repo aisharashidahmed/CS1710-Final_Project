@@ -15,10 +15,46 @@
 
 	// Novel view: search a company, print a store-style receipt with a worker-year unit chart,
 	// then download or share it as a PNG. The PNG is drawn from the same values as the page.
-	let { data } = $props();
+	// initial = optional company to start on (the company the reader clocked in at). When it changes,
+	// the receipt follows it; the reader can still pick another company in the search box.
+	let { data, initial = null } = $props();
 
-	// Starts on Amazon (the story's running example); later picks come from the search box.
-	let picked = $state.raw(untrack(() => data?.find((d) => d.ticker === 'AMZN') ?? data?.[0] ?? null));
+	// Starts on the clocked-in company, else Amazon (the story's running example).
+	let picked = $state.raw(
+		untrack(() => initial ?? data?.find((d) => d.ticker === 'AMZN') ?? data?.[0] ?? null)
+	);
+	let lastInitial = untrack(() => initial?.ticker);
+	$effect(() => {
+		const t = initial?.ticker;
+		if (t && t !== lastInitial) {
+			lastInitial = t;
+			picked = initial;
+			status = '';
+		}
+	});
+
+	// The receipt "prints" out of a slot the first time it scrolls into view. It only hides
+	// itself once the script runs and it is still below the screen, so it is never lost.
+	// The observer watches the printer (the receipt's unclipped wrapper), since the hidden
+	// receipt itself has no visible area to intersect.
+	let printerEl = $state();
+	let printState = $state('done');
+	$effect(() => {
+		if (!printerEl || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		if (printerEl.getBoundingClientRect().top < innerHeight) return;
+		printState = 'waiting';
+		const io = new IntersectionObserver(
+			([e]) => {
+				if (e.isIntersecting) {
+					printState = 'printing';
+					io.disconnect();
+				}
+			},
+			{ rootMargin: '0px 0px -25% 0px' }
+		);
+		io.observe(printerEl);
+		return () => io.disconnect();
+	});
 	let n = $derived(receiptNumbers(picked));
 	let status = $state('');
 
@@ -325,7 +361,14 @@
 
 	{#if picked}
 		<div class="layout">
-			<article class="receipt" aria-label="Pay receipt for {picked.company}">
+			<div class="printer" bind:this={printerEl}>
+			<div class="slot" aria-hidden="true"></div>
+			<article
+				class="receipt"
+				class:waiting={printState === 'waiting'}
+				class:printing={printState === 'printing'}
+				aria-label="Pay receipt for {picked.company}"
+			>
 				<header>
 					<p class="title">Pay receipt</p>
 					<h3>{picked.company}</h3>
@@ -401,6 +444,7 @@
 				</ul>
 				<p class="notes source">Source: {SOURCE}.</p>
 			</article>
+			</div>
 
 			<div class="side">
 				<p>
@@ -436,6 +480,42 @@
 	@media (max-width: 760px) {
 		.layout {
 			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	/* The receipt comes out of a printer slot. */
+	.printer {
+		display: grid;
+		min-width: 0;
+	}
+	.slot {
+		height: 10px;
+		margin: 0 -8px;
+		border-radius: 2px;
+		background: var(--night, #141821);
+	}
+	.receipt.waiting {
+		clip-path: inset(0 0 100% 0);
+		transform: translateY(-40px);
+	}
+	.receipt.printing {
+		animation: print 1100ms cubic-bezier(0.25, 0.7, 0.3, 1) both;
+	}
+	@keyframes print {
+		from {
+			clip-path: inset(0 0 100% 0);
+			transform: translateY(-40px);
+		}
+		to {
+			clip-path: inset(0 0 0 0);
+			transform: translateY(0);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.receipt.waiting,
+		.receipt.printing {
+			clip-path: none;
+			transform: none;
+			animation: none;
 		}
 	}
 	.receipt {

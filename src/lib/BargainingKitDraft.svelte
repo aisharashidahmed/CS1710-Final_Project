@@ -55,6 +55,7 @@
 
 {#snippet doc()}
 	<header>
+		<p class="kind">Petition</p>
 		<h4>{draft.title}</h4>
 		<p class="meta">{draft.meta.join(' · ')}</p>
 	</header>
@@ -196,17 +197,33 @@
 	}
 
 	/* The draft page, on screen and on paper. */
+	/* A petition on paper: a heavy header rule, a typewriter heading, big signature lines. */
 	.draft {
-		padding: 1.2rem 1.4rem;
-		background: var(--card);
+		padding: 1.4rem 1.6rem;
+		background: var(--paper, #fff);
+		border: 1px solid var(--hairline, #ddd);
 		box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
 		font-size: 0.9rem;
 		line-height: 1.4;
 	}
+	.draft :global(header) {
+		padding-bottom: 0.6rem;
+		border-bottom: 3px double var(--ink, #222);
+	}
+	.draft :global(.kind) {
+		margin: 0 0 0.2rem;
+		font-family: var(--font-mono, monospace);
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.2em;
+		text-transform: uppercase;
+		color: var(--ink-muted, #555);
+	}
 	.draft :global(h4) {
 		margin: 0;
-		font-family: 'Source Serif 4', Georgia, serif;
-		font-size: 1.2rem;
+		font-family: var(--font-mono, monospace);
+		font-weight: 600;
+		font-size: 1.15rem;
 	}
 	.draft :global(h5) {
 		margin: 0.8rem 0 0.2rem;
@@ -254,7 +271,7 @@
 		color: #555;
 	}
 	.draft :global(.signs .line) {
-		height: 1.6rem;
+		height: 2.3rem;
 		border-bottom: 1px solid #555;
 	}
 	.draft :global(.fine) {
