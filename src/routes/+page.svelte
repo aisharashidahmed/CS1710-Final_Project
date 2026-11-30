@@ -23,6 +23,7 @@
 	import ShiftBar from '#lib/ShiftBar.svelte';
 	import ChapterBreak from '#lib/ChapterBreak.svelte';
 	import SkyBackground from '#lib/SkyBackground.svelte';
+	import PayGap from '#lib/PayGap.svelte';
 	import { dataClock, payRatio, sectionTimes, clockLabel, durationLabel, possessive } from '#lib/shiftClock.js';
 	import { searchName } from '#lib/BargainingKitMath.js';
 
@@ -114,7 +115,9 @@
 				? `${possessive(shiftName)} CEO has already earned your whole year.`
 				: `${possessive(shiftName)} CEO earns your whole year by day ${clock.day}.`}
 			small="It took the CEO {durationLabel(clock.workMinutes)} of work."
-		/>
+		>
+			<PayGap company={shiftCompany} name={shiftName} minutes={clock.workMinutes} variant="calendar" />
+		</ChapterBreak>
 	{/if}
 
 	<section id="timeline" class="sheet wide">
@@ -138,7 +141,9 @@
 	</section>
 
 	<!-- Rising insight 2: real history, right after the imagined time of the timeline. -->
-	<ChapterBreak time="10:00 AM" sentence="The gap didn't start this big." />
+	<ChapterBreak time="10:00 AM" sentence="The gap didn't start this big.">
+		<PayGap company={shiftCompany} name={shiftName} minutes={60} variant="dots" />
+	</ChapterBreak>
 
 	<section id="history" class="sheet">
 		<p class="kicker stamp">{stamp('history')} · History since 1965</p>
@@ -166,7 +171,9 @@
 	</section>
 
 	<!-- Rising insight 3 -->
-	<ChapterBreak time="11:30 AM" sentence="Every industry has a gap. Some are far bigger." />
+	<ChapterBreak time="11:30 AM" sentence="Every industry has a gap. Some are far bigger.">
+		<PayGap company={shiftCompany} name={shiftName} minutes={150} variant="tower" />
+	</ChapterBreak>
 
 	<section id="sectors" class="sheet wide clipping" style:--tilt="-0.6deg">
 		<p class="kicker stamp">{stamp('sectors')} · Sectors</p>
@@ -251,7 +258,9 @@
 	</section>
 
 	<!-- Rising insight 5 -->
-	<ChapterBreak time="12:30 PM" tag="Lunch" sentence="Lunch break. What does a paycheck actually cover?" />
+	<ChapterBreak time="12:30 PM" tag="Lunch" sentence="Lunch break. What does a paycheck actually cover?">
+		<PayGap company={shiftCompany} name={shiftName} minutes={210} variant="years" />
+	</ChapterBreak>
 
 	<section id="poverty" class="sheet clipping" style:--tilt="-0.4deg">
 		<p class="kicker stamp">{stamp('poverty')} · Poverty line</p>
@@ -278,7 +287,9 @@
 		time="2:00 PM"
 		sentence="Same industry. Very different choices."
 		small="Competitors show a smaller gap is possible."
-	/>
+	>
+		<PayGap company={shiftCompany} name={shiftName} minutes={300} variant="race" />
+	</ChapterBreak>
 
 	<section id="message" class="sheet">
 		<p class="kicker stamp">{stamp('message')} · The main point</p>
@@ -293,7 +304,9 @@
 	</section>
 
 	<!-- What could be different: where the money went, then what sharing profits would mean. -->
-	<ChapterBreak time="4:00 PM" sentence="So where did the money go?" />
+	<ChapterBreak time="4:00 PM" sentence="So where did the money go?">
+		<PayGap company={shiftCompany} name={shiftName} minutes={420} variant="meter" />
+	</ChapterBreak>
 
 	<section id="profits" class="sheet">
 		<p class="kicker stamp">{stamp('profits')} · Where did the money go?</p>
@@ -337,6 +350,7 @@
 			<span class="in">IN 9:00 AM</span>
 			<span class="out">OUT 5:00 PM</span>
 		</div>
+		<PayGap company={shiftCompany} name={shiftName} minutes={480} variant="checks" />
 	</ChapterBreak>
 
 	<section id="receipt" class="sheet">
@@ -471,9 +485,74 @@
 		min-width: 0;
 	}
 
+	/* Magazine spreads: every sheet gets a big chapter number, an accent color taken from the sky
+	   of its chapter break, a marker-style headline underline and a drop cap. The accents are
+	   decoration only; red and blue still mean CEO and worker. */
+	main {
+		counter-reset: chapter;
+	}
+	.sheet {
+		counter-increment: chapter;
+		--accent: #8a5a00;
+	}
+	/* Accents avoid red, blue, purple and gray, which the charts use for CEO, worker, company, sector. */
+	#history {
+		--accent: #06707a;
+	}
+	#sectors,
+	#drivers {
+		--accent: #2f6f3e;
+	}
+	#poverty,
+	#profits {
+		--accent: #a3411a;
+	}
+	#message,
+	#receipt,
+	#action {
+		--accent: var(--ink);
+	}
 	.kicker {
-		margin: 0 0 0.4rem;
+		display: flex;
+		align-items: baseline;
+		gap: 0.75rem;
+		margin: 0 0 0.6rem;
+		padding-bottom: 0.5rem;
+		border-bottom: 3px double var(--accent);
 		font-size: 0.85rem;
+	}
+	.kicker::before {
+		content: counter(chapter, decimal-leading-zero);
+		font-family: var(--font-head);
+		font-stretch: 75%;
+		font-weight: 800;
+		font-size: clamp(2.8rem, 6vw, 4.4rem);
+		line-height: 0.8;
+		letter-spacing: -0.03em;
+		color: var(--accent);
+	}
+	.sheet h2 {
+		font-size: clamp(2rem, 4.2vw, 3.3rem);
+		line-height: 1.02;
+		max-width: 22ch;
+	}
+	.sheet h2::after {
+		content: '';
+		display: block;
+		width: 5rem;
+		height: 6px;
+		margin-top: 0.7rem;
+		background: var(--accent);
+	}
+	.sheet > h2 + p::first-letter {
+		float: left;
+		margin: 0.08em 0.12em 0 0;
+		font-family: var(--font-head);
+		font-stretch: 75%;
+		font-weight: 800;
+		font-size: 3.4em;
+		line-height: 0.8;
+		color: var(--accent);
 	}
 
 	section > p {
