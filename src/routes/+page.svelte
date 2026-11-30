@@ -15,10 +15,16 @@
 	import NecessitiesCard from '#lib/NecessitiesCard.svelte';
 	import SectorRange from '#lib/SectorRange.svelte';
 	import PayReceipt from '#lib/PayReceipt.svelte';
-	import Hook from '#lib/Hook.svelte';
 	import Placeholder from '#lib/Placeholder.svelte';
-	import SectionNav from '#lib/SectionNav.svelte';
 	import SectorBars from '#lib/SectorBars.svelte';
+	// One Shift: the whole page is one workday.
+	import '#lib/shift-theme.css';
+	import PunchClock from '#lib/PunchClock.svelte';
+	import ShiftBar from '#lib/ShiftBar.svelte';
+	import ChapterBreak from '#lib/ChapterBreak.svelte';
+	import SkyBackground from '#lib/SkyBackground.svelte';
+	import { dataClock, payRatio, sectionTimes, clockLabel, durationLabel, possessive } from '#lib/shiftClock.js';
+	import { searchName } from '#lib/BargainingKitMath.js';
 
 	// Menu labels for the story sections, in page order.
 	const sections = [
@@ -56,6 +62,20 @@
 	let selectedTicker = $state('AMZN');
 	let selectedCompany = $derived(data?.find((d) => d.ticker === selectedTicker) ?? null);
 
+	// The shift's company: chosen at the punch clock (Amazon until the reader switches).
+	// It drives the counters, the first data clock, the clock-out card and the pay receipt.
+	// (Named shiftCompany because selectedCompany above already belongs to the scatterplot card.)
+	let shiftTicker = $state('AMZN');
+	let shiftCompany = $derived(data?.find((d) => d.ticker === shiftTicker) ?? null);
+	let shiftName = $derived(shiftCompany ? searchName(shiftCompany.company) : 'Amazon');
+	// Amazon's dollar figures are the fallback while the data loads.
+	let clock = $derived(dataClock(payRatio(shiftCompany) ?? 212701169 / 32855));
+	let times = $derived(sectionTimes(clock));
+	const stamp = (id) => clockLabel(times[id]);
+	// The typical S&P 500 company (190 to 1), for the closing line.
+	const typicalClock = dataClock(190);
+	const yearLabel = (y) => (y < 0 ? `${-y} BCE` : `${y}`);
+
 	let history = $state.raw(null);
 	let productivity = $state.raw(null);
 	let profits = $state.raw(null);
@@ -76,89 +96,84 @@
 	<title>The CEO Pay Gap</title>
 </svelte:head>
 
-<SectionNav {sections} />
+<SkyBackground />
+<ShiftBar {sections} {times} />
 
 <main>
-	<!-- Hook -->
-	<section id="hook">
-		<p class="kicker">A data story for labor union representatives</p>
-		<h1>The CEO Pay Gap</h1>
-		<!-- The one term the whole page depends on, defined first and big. -->
-		<div class="definition">
-			<p class="formula">
-				<span class="term">Pay ratio</span> =
-				<span class="ceo">CEO pay</span> ÷ <span class="worker">median worker pay</span>
-			</p>
-			<p class="example">
-				At the typical S&amp;P 500 company it is <strong>190 to 1</strong>: the CEO makes in one
-				year what the median worker makes in 190 years.
-			</p>
-		</div>
-		<p class="about">
-			Since 2018, public U.S. companies have had to report <strong>two numbers</strong> every year: what their CEO was
-			paid, and what their <span class="worker">median worker</span> was paid. The median worker is
-			the one in the middle: <strong>half the company earns more, half earns less</strong>. We use these numbers for
-			<strong>492 S&amp;P 500 companies in 2021</strong>. <strong>The gap hasn't closed since</strong>: AFL-CIO's newest numbers put the
-			typical S&amp;P 500 company at <strong>198 to 1 in 2025</strong>. At the end, you can look up your own company.
-		</p>
-		<p class="lede">
-			In 2021, <span class="ceo">Amazon's CEO</span> earned <strong>6,474 times</strong> what the
-			company's <span class="worker">median worker</span> earned. Both counters started when you opened
-			this page.
-		</p>
-		<Hook />
-		<a class="scroll-cue" href="#timeline">
-			Amazon is <strong>the most extreme case.</strong> Scroll down to see where other companies land.
-			<span class="arrow" aria-hidden="true">↓</span>
-		</a>
+	<!-- Clock in -->
+	<section id="hook" class="wall">
+		<PunchClock data={data ?? []} company={shiftCompany} onpick={(c) => (shiftTicker = c.ticker)} />
 	</section>
 
 	<!-- Rising insight 1 -->
-	<section id="timeline">
-		<p class="kicker">Part 1 · Timeline</p>
+	{#if clock}
+		<ChapterBreak
+			time={clock.time}
+			day={clock.day}
+			sentence={clock.day === 1
+				? `${possessive(shiftName)} CEO has already earned your whole year.`
+				: `${possessive(shiftName)} CEO earns your whole year by day ${clock.day}.`}
+			small="It took the CEO {durationLabel(clock.workMinutes)} of work."
+		/>
+	{/if}
+
+	<section id="timeline" class="sheet wide">
+		<p class="kicker stamp">{stamp('timeline')} · Timeline</p>
 		<h2>How long would a worker need to earn the CEO's yearly pay?</h2>
 		<p>
-			A ratio of <strong>190 to 1</strong> means the <span class="worker">median worker</span> needs <strong>190 years</strong> to
-			earn what the <span class="ceo">CEO</span> got in one year. Counting back from 2021 gives the
-			<strong>year they would have had to start working</strong>. Keep scrolling and the timeline zooms out, from the
-			smallest gap to the biggest.
+			A ratio of <strong>190 to 1</strong> means the <span class="worker">median worker</span> needs
+			<strong>190 years</strong>. Count back from 2021 to find the year they would have had to start. Scroll, and the
+			timeline zooms out.
 		</p>
-		{#if data}
-			<TimelineStory {data} />
-		{:else}
-			<Placeholder label="Loading timeline…" height={300} />
-		{/if}
+		<!-- The time card: punched holes down the left edge, IN and OUT stamps at the ends. -->
+		<div class="timecard">
+			<p class="punch-stamp mono">IN · {yearLabel(-4454)}</p>
+			{#if data}
+				<TimelineStory {data} />
+			{:else}
+				<Placeholder label="Loading timeline…" height={300} />
+			{/if}
+			<p class="punch-stamp out mono">OUT · 2021</p>
+		</div>
 	</section>
 
 	<!-- Rising insight 2: real history, right after the imagined time of the timeline. -->
-	<section id="history">
-		<p class="kicker">Part 2 · History since 1965</p>
+	<ChapterBreak time="10:00 AM" sentence="The gap didn't start this big." />
+
+	<section id="history" class="sheet">
+		<p class="kicker stamp">{stamp('history')} · History since 1965</p>
 		<h2>How did the gap get this big?</h2>
 		<p>
-			In 1965, CEOs at big U.S. companies made about <strong>21 times</strong> what a typical worker
-			made. By 2021, it was <strong>408 times</strong>. Over the same years, the share of workers in a
-			union fell from <span class="worker">28% to 10%</span>. Two lines moving in opposite directions
-			<strong>don't prove one caused the other</strong>, but a union is one of the few ways workers can push back on
-			pay. Hover a year to see both.
+			In 1965, CEOs at big U.S. companies made about <strong>21 times</strong> what a typical worker made. By 2021,
+			<strong>408 times</strong>. Union membership fell from <span class="worker">28% to 10%</span>. Hover a year to see
+			both.
 		</p>
 		{#if history}
 			<PayHistory {history} />
 		{/if}
-		<p class="source-note">
-			These numbers come from the Economic Policy Institute, which studies the 350 largest U.S.
-			companies and counts stock when the CEO cashes it in. That's why its 2021 ratio (408 to 1) is
-			higher than the 190 to 1 at the typical S&amp;P 500 company in the rest of this page.
-		</p>
+		<details class="about">
+			<summary>About this data</summary>
+			<p>
+				Two lines moving in opposite directions don't prove one caused the other, but a union is one of the few ways
+				workers can push back on pay.
+			</p>
+			<p>
+				These numbers come from the Economic Policy Institute, which studies the 350 largest U.S. companies and counts
+				stock when the CEO cashes it in. That's why its 2021 ratio (408 to 1) is higher than the 190 to 1 at the
+				typical S&amp;P 500 company in the rest of this page.
+			</p>
+		</details>
 	</section>
 
 	<!-- Rising insight 3 -->
-	<section id="sectors">
-		<p class="kicker">Part 3 · Sectors</p>
+	<ChapterBreak time="11:30 AM" sentence="Every industry has a gap. Some are far bigger." />
+
+	<section id="sectors" class="sheet wide clipping" style:--tilt="-0.6deg">
+		<p class="kicker stamp">{stamp('sectors')} · Sectors</p>
 		<h2>Which sectors have the biggest gaps?</h2>
 		<p>
-			A <strong>sector</strong> is a group of similar businesses, like banks or grocery chains. The <strong>bars</strong> show the
-			typical pay ratio in each sector. The <strong>dots</strong> show every company, so you can see how much
-			companies in the same sector differ.
+			A <strong>sector</strong> is a group of similar businesses, like banks or grocery chains. The
+			<strong>bars</strong> show each sector's typical pay ratio. The <strong>dots</strong> show every company.
 		</p>
 		{#if data}
 			{@const focus = hoveredSector ?? selectedSector}
@@ -201,14 +216,13 @@
 	</section>
 
 	<!-- Rising insight 4 -->
-	<section id="drivers">
-		<p class="kicker">Part 4 · CEO pay or worker pay?</p>
+	<section id="drivers" class="sheet wide clipping" style:--tilt="0.5deg">
+		<p class="kicker stamp">{stamp('drivers')} · CEO pay or worker pay?</p>
 		<h2>Is the gap caused by high CEO pay or low worker pay?</h2>
 		<p>
 			<strong>It can be either.</strong> Amazon's gap comes from its <span class="ceo">CEO's $212.7 million</span>.
-			McDonald's has the <strong>5th-biggest gap</strong>, but its CEO is only the
-			<strong>125th-highest paid</strong>. Its gap comes
-			from its <span class="worker">median worker earning $8,897</span>.
+			McDonald's CEO is only the <strong>125th-highest paid</strong>; its gap comes from a
+			<span class="worker">median worker earning $8,897</span>.
 		</p>
 		{#if data}
 			<!-- Card beside the scatterplot, so clicking a dot updates the card right next to it. -->
@@ -237,21 +251,22 @@
 	</section>
 
 	<!-- Rising insight 5 -->
-	<section id="poverty">
-		<p class="kicker">Part 5 · Poverty line</p>
+	<ChapterBreak time="12:30 PM" tag="Lunch" sentence="Lunch break. What does a paycheck actually cover?" />
+
+	<section id="poverty" class="sheet clipping" style:--tilt="-0.4deg">
+		<p class="kicker stamp">{stamp('poverty')} · Poverty line</p>
 		<h2>At 34 companies, the median worker is paid below the poverty line</h2>
 		<p>
-			The bars rank these companies by median worker pay. The vertical line marks the 2021 federal
-			poverty guideline for a family of four, making it visible how far each company's median worker
-			falls below it.
+			The bars rank these companies by median worker pay. The line marks the 2021 federal poverty guideline for a
+			family of four.
 		</p>
 		{#if data}
 			<PovertyCards {data} />
 		{/if}
 		<h3 class="sub-heading">Does the paycheck cover the basics?</h3>
 		<p>
-			Housing, food, transportation and health care, next to each person's yearly pay. Pick a
-			company to compare its median worker with its CEO.
+			Housing, food, transportation and health care, next to each person's yearly pay. Pick a company to compare its
+			median worker with its CEO.
 		</p>
 		{#if data && necessities}
 			<NecessitiesCard {data} {necessities} />
@@ -259,12 +274,18 @@
 	</section>
 
 	<!-- Main message -->
-	<section id="message">
-		<p class="kicker">The main point</p>
+	<ChapterBreak
+		time="2:00 PM"
+		sentence="Same industry. Very different choices."
+		small="Competitors show a smaller gap is possible."
+	/>
+
+	<section id="message" class="sheet">
+		<p class="kicker stamp">{stamp('message')} · The main point</p>
 		<h2>Same sector, different pay gaps</h2>
 		<p>
-			Each row connects the lowest and highest reported CEO-to-worker pay ratios among companies in one
-			sector in our dataset. Select a sector to compare the companies' CEO and median worker compensation.
+			Each row joins the lowest and highest reported pay ratio in one sector. Select a sector to compare the two
+			companies' CEO and median worker pay.
 		</p>
 		{#if data}
 			<SectorRange {data} {order} />
@@ -272,13 +293,14 @@
 	</section>
 
 	<!-- What could be different: where the money went, then what sharing profits would mean. -->
-	<section id="profits">
-		<p class="kicker">Where did the money go?</p>
+	<ChapterBreak time="4:00 PM" sentence="So where did the money go?" />
+
+	<section id="profits" class="sheet">
+		<p class="kicker stamp">{stamp('profits')} · Where did the money go?</p>
 		<h2>Workers produce 4× more. Their pay grew 2.4×.</h2>
 		<p>
-			Until 1973, workers' pay grew as fast as what they produced. Since then, <strong>most of the extra value
-			workers create has gone to company owners and profits</strong> (the shaded gap), not to their
-			pay. Hover a year to compare.
+			Until 1973, pay grew as fast as what workers produced. Since then, <strong>most of the extra value has gone to
+			owners and profits</strong> (the shaded gap). Hover a year to compare.
 		</p>
 		{#if productivity}
 			<ProductivityPay data={productivity} />
@@ -289,74 +311,90 @@
 
 		<h3 class="sub-heading">What if companies shared their profits with workers?</h3>
 		<p>
-			That extra value shows up as <strong>profit</strong>. Pick a company and move the slider: its
-			2021 profit splits into what the company keeps and what goes to workers,
-			<strong>divided equally among every employee</strong>. At most companies, sharing even 10% of
-			profit is worth far more to each worker than the CEO's <strong>entire</strong> paycheck.
+			Pick a company and move the slider to share part of its 2021 profit <strong>equally among every
+			employee</strong>. At most companies, even 10% is worth far more per worker than the CEO's
+			<strong>entire</strong> paycheck.
 		</p>
 		{#if profits}
 			<ProfitRiver data={profits} />
 		{/if}
-		<p class="source-note">
-			This is a what-if: profit also pays for investment and goes to shareholders. Profit and
-			employees come from each company's 2021 annual report (10-K) to the SEC; for companies whose
-			year ends mid-year, it is the year ending in 2022, to match the pay data. Employee counts
-			include part-time workers. We show 43 companies whose workers are mostly in the U.S., and
-			left out franchise restaurants and hotels, whose employee counts leave out most of the people
-			who work under their name.
-		</p>
+		<details class="about">
+			<summary>About this data</summary>
+			<p>
+				This is a what-if: profit also pays for investment and goes to shareholders. Profit and employees come from
+				each company's 2021 annual report (10-K) to the SEC; for companies whose year ends mid-year, it is the year
+				ending in 2022, to match the pay data. Employee counts include part-time workers. We show 43 companies whose
+				workers are mostly in the U.S., and left out franchise restaurants and hotels, whose employee counts leave out
+				most of the people who work under their name.
+			</p>
+		</details>
 	</section>
 
 	<!-- Solution -->
-	<section id="receipt">
-		<p class="kicker">Your company</p>
-		<h2>Print your company's pay receipt</h2>
+	<ChapterBreak time="5:00 PM" sentence="Clock out. Here's what your shift was worth.">
+		<div class="out-card mono" aria-label="Time card: in 9:00 AM, out 5:00 PM">
+			<span>{shiftCompany?.company.toUpperCase() ?? 'AMAZON.COM, INC.'}</span>
+			<span class="in">IN 9:00 AM</span>
+			<span class="out">OUT 5:00 PM</span>
+		</div>
+	</ChapterBreak>
+
+	<section id="receipt" class="sheet">
+		<p class="kicker stamp">{stamp('receipt')} · Your company</p>
+		<h2>Your shift's pay receipt</h2>
 		<p>
-			Search for a company to see its CEO's pay and its median worker's pay on <strong>one receipt</strong>. You can
+			It starts on the company you clocked in at. Switch companies here if you like, and
 			<strong>download it as an image</strong> to share.
 		</p>
 		{#if data}
-			<PayReceipt {data} />
+			<PayReceipt {data} initial={shiftCompany} />
 		{/if}
 	</section>
 
-	<section id="action">
-		<p class="kicker">What you can do</p>
+	<section id="action" class="sheet">
+		<p class="kicker stamp">{stamp('action')} · What you can do</p>
 		<h2>Take action</h2>
 		<p>
 			Since 2018, the Dodd-Frank Act has required public companies to report their CEO-to-worker
 			pay ratio, so <strong>any worker can look it up</strong>.
 		</p>
-		<ol class="steps">
+		<!-- A checklist on paper. The boxes are for the reader only; nothing is saved. -->
+		<ul class="checklist">
 			<li>
-				<strong>Find your company's ratio</strong> in its yearly proxy statement (search "pay ratio"
-				in the company's DEF 14A filing on SEC EDGAR).
+				<input type="checkbox" id="step-0" />
+				<label for="step-0"><strong>Find your company's ratio</strong> in its yearly proxy statement (search "pay ratio" in the company's DEF 14A filing on SEC EDGAR).</label>
 			</li>
 			<li>
-				<strong>Compare it to competitors</strong> in the same sector, using the charts above.
+				<input type="checkbox" id="step-1" />
+				<label for="step-1"><strong>Compare it to competitors</strong> in the same sector, using the charts above.</label>
 			</li>
 			<li>
-				<strong>Prepare with the bargaining kit.</strong> Pick your company on the
-				<a href="#receipt">pay receipt</a>; the kit below it uses the same company. Choose what
-				matters most to your coworkers, price a raise, use the links to check the latest numbers,
-				then print the one-page draft and ask coworkers to sign it.
+				<input type="checkbox" id="step-2" />
+				<label for="step-2"><strong>Prepare with the bargaining kit.</strong> Pick your company on the <a href="#receipt">pay receipt</a>; the kit below it uses the same company. Choose what matters most to your coworkers, price a raise, use the links to check the latest numbers, then print the one-page draft and ask coworkers to sign it.</label>
 			</li>
 			<li>
-				<strong>Bring the comparison to the table.</strong> If a competitor pays fairly, a smaller gap
-				is possible.
+				<input type="checkbox" id="step-3" />
+				<label for="step-3"><strong>Bring the comparison to the table.</strong> If a competitor pays fairly, a smaller gap is possible.</label>
 			</li>
 			<li>
-				<strong>Bargain together.</strong> In 2024, union workers earned about
-				<span class="worker">13% more</span> than similar workers without a union. As union membership
-				fell, the gap grew (see <a href="#history">Part 2</a>).
+				<input type="checkbox" id="step-4" />
+				<label for="step-4"><strong>Bargain together.</strong> In 2024, union workers earned about <span class="worker">13% more</span> than similar workers without a union. As union membership fell, the gap grew (see <a href="#history">10:00 AM, History</a>).</label>
 			</li>
 			<li>
-				<strong>Ask where the profit goes.</strong> A company's profit is in its annual report
-				(10-K). Divide it by the number of employees to see what even a small share would mean for
-				each worker (see <a href="#profits">the profit river</a>).
+				<input type="checkbox" id="step-5" />
+				<label for="step-5"><strong>Ask where the profit goes.</strong> A company's profit is in its annual report (10-K). Divide it by the number of employees to see what even a small share would mean for each worker (see <a href="#profits">the profit river</a>).</label>
 			</li>
-		</ol>
+		</ul>
 	</section>
+
+	<!-- Clock out: the last line, on the dusk sky. -->
+	<div class="closing">
+		<p class="stamp-night mono">{typicalClock.label}</p>
+		<p>
+			At the typical S&amp;P 500 company, the CEO earned the median worker's year <strong>before lunch on day
+			2</strong>.
+		</p>
+	</div>
 
 	<footer>
 		<p>
@@ -378,183 +416,262 @@
 </main>
 
 <style>
+	/* One Shift layout: the page is a column of paper sheets on the sky, with dark full-width
+	   chapter breaks between them. Tokens live in src/lib/shift-theme.css. */
 	main {
-		/* Wide layout: text and charts share one column that fills most of the screen. */
-		max-width: 1200px;
-		margin: 0 auto;
-		padding: 2rem 2rem 4rem;
+		padding: var(--bar-h) 0 0;
 		line-height: 1.55;
 	}
 
 	section {
-		padding: 3rem 0;
-		border-bottom: 1px solid #eee;
-		/* Leave room for the sticky menu when jumping to a section. */
-		scroll-margin-top: 3rem;
+		scroll-margin-top: var(--bar-h);
 	}
 
-	/* The opening fills the first screen. */
-	#hook {
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		min-height: calc(100vh - 4rem);
-		/* On phones, ignore the browser's address bar when sizing the first screen. */
-		min-height: calc(100svh - 4rem);
-		padding-top: 1rem;
+	/* Clock in: the dark wall, full width. */
+	.wall {
+		width: 100vw;
+		margin-left: calc(50% - 50vw);
+		background: var(--night);
 	}
 
-	#hook h1 {
-		font-size: clamp(2.8rem, 8vw, 6rem);
-		letter-spacing: -0.02em;
+	/* Paper sheets for every chart and document. */
+	.sheet {
+		position: relative;
+		box-sizing: border-box;
+		width: min(1100px, calc(100% - 2rem));
+		margin: 3.5rem auto;
+		padding: clamp(1.25rem, 3.5vw, 3rem);
+		background: var(--paper);
+		color: var(--ink);
+		border-radius: 4px;
+		box-shadow: var(--paper-shadow);
+	}
+	.sheet.wide {
+		width: min(1500px, calc(100% - 2rem));
 	}
 
-	.definition {
-		margin: 1rem 0 1.5rem;
-		padding: 1.25rem 1.5rem;
-		border-left: 6px solid var(--company-dark);
-		border-radius: 8px;
-		background: var(--card);
+	/* Wide content that used to break out of the old 1200px column now fills its sheet. */
+	.sheet :global(.scrolly),
+	.side-by-side {
+		width: auto;
+		margin-left: 0;
 	}
-
-	.formula {
-		margin: 0 0 0.5rem;
-		font-size: clamp(1.6rem, 3.6vw, 2.6rem);
-		font-weight: 700;
-		line-height: 1.2;
+	/* Keep the timeline's sticky graphic below the shift bar. */
+	#timeline :global(.graphic) {
+		top: var(--bar-h);
 	}
-
-	.term {
-		color: var(--company-dark);
+	@media (min-width: 901px) {
+		#timeline :global(.graphic) {
+			height: calc(100vh - var(--bar-h));
+		}
 	}
-
-	.example {
-		margin: 0;
-		font-size: clamp(1.1rem, 1.8vw, 1.35rem);
-	}
-
-	.about {
-		margin: 0.5rem 0 1.25rem;
-		color: #444;
+	/* Let the timeline figure shrink so its chart scrolls sideways inside its own box on phones,
+	   instead of widening the whole page. */
+	#timeline :global(.graphic > figure) {
+		min-width: 0;
 	}
 
 	.kicker {
-		margin: 0 0 0.5rem;
+		margin: 0 0 0.4rem;
 		font-size: 0.85rem;
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: #777;
-	}
-
-	.scroll-cue {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.25rem;
-		margin-top: 1.5rem;
-		color: #555;
-		text-align: center;
-		text-decoration: none;
-	}
-
-	.arrow {
-		font-size: 1.5rem;
-		animation: bob 1.6s ease-in-out infinite;
-	}
-
-	@keyframes bob {
-		50% {
-			transform: translateY(6px);
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.arrow {
-			animation: none;
-		}
 	}
 
 	section > p {
-		font-size: 1.15rem;
+		max-width: 46rem;
+		font-size: 1.12rem;
 	}
 
-	section > .kicker {
-		margin-bottom: 0.25rem;
+	h2 {
+		margin: 0 0 0.75rem;
+		font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+		line-height: 1.1;
 	}
 
-	/* Take action: numbered cards. */
-	.steps {
+	/* "About this data": caveats live here, below the chart, never deleted. */
+	.about {
+		max-width: 46rem;
+		margin-top: 1rem;
+		padding-top: 0.6rem;
+		border-top: 1px solid var(--hairline);
+		font-size: 0.92rem;
+		color: var(--ink-muted);
+	}
+	.about summary {
+		cursor: pointer;
+		font-family: var(--font-mono);
+		font-size: 0.82rem;
+		color: var(--ink);
+	}
+	.about p {
+		margin: 0.5rem 0 0;
+	}
+	summary:focus-visible {
+		outline: 2px solid var(--company-dark);
+		outline-offset: 2px;
+	}
+
+	/* The time card around the timeline: punched holes down the left edge. */
+	.timecard {
+		position: relative;
+		margin-top: 1.5rem;
+		padding: 1rem 0 1rem 2.6rem;
+		border-top: 2px solid var(--ink);
+		border-bottom: 2px solid var(--ink);
+	}
+	.timecard::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: 0.55rem;
+		width: 14px;
+		background: radial-gradient(circle at 50% 50%, var(--sky) 0 5px, transparent 5.5px) 0 0 / 14px 34px repeat-y;
+		opacity: 0.9;
+	}
+	.punch-stamp {
+		display: inline-block;
+		margin: 0.25rem 0;
+		padding: 0.1rem 0.6rem;
+		border: 2px solid var(--amber-ink);
+		color: var(--amber-ink);
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		transform: rotate(-2deg);
+	}
+	.punch-stamp.out {
+		transform: rotate(1.5deg);
+	}
+
+	/* Midday clippings: a slightly rotated paper backing with tape. Only the backing rotates,
+	   so the charts stay straight and their hover positions stay correct. */
+	.clipping {
+		background: transparent;
+		box-shadow: none;
+		isolation: isolate;
+	}
+	.clipping::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: var(--paper);
+		border-radius: 2px;
+		box-shadow: var(--paper-shadow);
+		transform: rotate(var(--tilt, 0deg));
+	}
+	.clipping::after {
+		content: '';
+		position: absolute;
+		top: -14px;
+		left: 50%;
+		width: 120px;
+		height: 28px;
+		background: rgba(232, 163, 61, 0.35);
+		transform: translateX(-50%) rotate(calc(var(--tilt, 0deg) * -3));
+		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+	}
+
+	/* Clock-out time card inside the last break. */
+	.out-card {
 		display: grid;
-		gap: 0.75rem;
-		margin: 1.5rem 0 0;
+		gap: 0.35rem;
+		margin-top: 0.75rem;
+		padding: 0.8rem 1.2rem;
+		background: var(--paper);
+		color: var(--ink);
+		border-radius: 2px;
+		font-size: 0.85rem;
+		text-align: left;
+	}
+	.out-card .in,
+	.out-card .out {
+		justify-self: start;
+		padding: 0 0.4rem;
+		border: 2px solid var(--amber-ink);
+		color: var(--amber-ink);
+		font-weight: 600;
+		transform: rotate(-2deg);
+	}
+
+	/* Take action: a checklist on paper. */
+	.checklist {
+		display: grid;
+		gap: 0;
+		margin: 1.25rem 0 0;
 		padding: 0;
 		list-style: none;
-		counter-reset: step;
+		border-top: 2px solid var(--ink);
+	}
+	.checklist li {
+		display: grid;
+		grid-template-columns: 1.6rem 1fr;
+		gap: 0.75rem;
+		align-items: start;
+		padding: 0.85rem 0;
+		border-bottom: 1px solid var(--hairline);
+	}
+	.checklist input {
+		width: 1.25rem;
+		height: 1.25rem;
+		margin: 0.2rem 0 0;
+		accent-color: var(--ink);
+	}
+	.checklist input:checked + label {
+		color: var(--ink-muted);
+	}
+	.checklist a {
+		color: var(--company-dark);
 	}
 
-	.steps li {
-		position: relative;
-		margin: 0;
-		padding: 1rem 1rem 1rem 3.25rem;
-		border-radius: 8px;
-		background: var(--card);
-		counter-increment: step;
-	}
-
-	.steps li::before {
-		content: counter(step);
-		position: absolute;
-		top: 0.9rem;
-		left: 1rem;
-		width: 1.6rem;
-		height: 1.6rem;
-		border-radius: 50%;
-		background: var(--sector-dark);
-		color: #fff;
-		font-weight: 700;
-		line-height: 1.6rem;
+	/* The last line, on the dusk sky. */
+	.closing {
+		display: grid;
+		justify-items: center;
+		gap: 0.5rem;
+		padding: 5rem max(16px, env(safe-area-inset-right, 0px)) 3rem max(16px, env(safe-area-inset-left, 0px));
+		color: var(--on-night);
 		text-align: center;
+	}
+	.closing p:last-child {
+		max-width: 40rem;
+		margin: 0;
+		font-family: var(--font-head);
+		font-stretch: 88%;
+		font-weight: 800;
+		font-size: clamp(1.6rem, 3.6vw, 2.6rem);
+		line-height: 1.15;
+		text-wrap: balance;
+	}
+	.stamp-night {
+		margin: 0;
+		color: var(--amber);
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
 	}
 
 	footer {
-		padding-top: 2rem;
+		width: min(1100px, calc(100% - 2rem));
+		margin: 0 auto;
+		padding: 1rem 0 3rem;
 		font-size: 0.85rem;
-		color: #666;
+		color: var(--on-night-muted);
 	}
-
 	footer a {
 		color: inherit;
-	}
-
-	@media (max-width: 640px) {
-		main {
-			padding-top: 1rem;
-		}
-
-		section {
-			padding: 2rem 0;
-		}
-
-		.lede {
-			font-size: 1.1rem;
-		}
 	}
 
 	.hint {
 		margin: 1rem 0 0.25rem;
 		font-size: 0.85rem;
-		color: #666;
+		color: var(--ink-muted);
 	}
 
-	/* Wide screens: bars and dots side by side, wider than the page column like the timeline story. */
+	/* Wide screens: bars and dots side by side. */
 	.side-by-side {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
 		gap: 2.5rem;
 		align-items: start;
-		width: min(1500px, calc(100vw - 4rem));
-		margin-left: calc(50% - min(750px, calc(50vw - 2rem)));
 	}
 
 	.scatter-row {
@@ -563,14 +680,12 @@
 
 	.sector-examples {
 		min-height: 3em;
-		color: #444;
+		color: var(--ink-muted);
 	}
 
 	@media (max-width: 1000px) {
 		.side-by-side {
 			display: block;
-			width: auto;
-			margin-left: 0;
 		}
 
 		.bars {
@@ -585,10 +700,6 @@
 		background: var(--card);
 	}
 
-	.lede {
-		font-size: 1.5rem;
-	}
-
 	.sub-heading {
 		margin: 2.5rem 0 0.5rem;
 		font-size: clamp(1.3rem, 2.2vw, 1.7rem);
@@ -597,8 +708,19 @@
 	.source-note {
 		margin-top: 0.75rem;
 		font-size: 0.9rem;
-		color: #666;
+		color: var(--ink-muted);
 	}
 
-
+	@media (max-width: 640px) {
+		.sheet {
+			width: calc(100% - 1rem);
+			margin: 2rem auto;
+		}
+		.timecard {
+			padding-left: 1.8rem;
+		}
+		.timecard::before {
+			left: 0.2rem;
+		}
+	}
 </style>
