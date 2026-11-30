@@ -46,7 +46,7 @@
 <div class="wall">
 	<p class="eyebrow mono">A data story for labor union representatives</p>
 	<h1>The CEO Pay Gap</h1>
-	<p class="sub">Your shift starts now.</p>
+	<p class="sub">Clock in. Before the shift begins, see how your pay compares with the person at the very top.</p>
 
 	<svg class="clock" viewBox="0 0 200 200" role="img" aria-label="Wall clock showing the current time">
 		<circle cx="100" cy="100" r="94" class="rim" />
@@ -134,6 +134,7 @@
 		color: var(--on-night);
 	}
 	.sub {
+		max-width: 36rem;
 		margin: 0;
 		font-family: var(--font-mono);
 		color: var(--amber);

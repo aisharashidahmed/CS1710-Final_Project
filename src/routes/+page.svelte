@@ -33,10 +33,10 @@
 		{ id: 'timeline', label: 'Timeline' },
 		{ id: 'history', label: 'History' },
 		{ id: 'sectors', label: 'Sectors' },
-		{ id: 'drivers', label: 'CEO or worker pay?' },
-		{ id: 'poverty', label: 'Poverty line' },
+		{ id: 'drivers', label: 'CEO pay or worker pay?' },
+		{ id: 'poverty', label: 'Poverty line / Basic needs' },
 		{ id: 'message', label: 'Same industry' },
-		{ id: 'profits', label: 'Profits' },
+		{ id: 'profits', label: 'Where did the money go?' },
 		{ id: 'receipt', label: 'Pay receipt' },
 		{ id: 'action', label: 'Take action' }
 	];
@@ -111,10 +111,10 @@
 		<ChapterBreak
 			time={clock.time}
 			day={clock.day}
+			tag="Timeline"
 			sentence={clock.day === 1
-				? `${possessive(shiftName)} CEO has already earned your whole year.`
-				: `${possessive(shiftName)} CEO earns your whole year by day ${clock.day}.`}
-			small="It took the CEO {durationLabel(clock.workMinutes)} of work." />
+				? `Only ${durationLabel(clock.workMinutes)} into the day, ${possessive(shiftName)} CEO has already earned what the median worker makes in a year. So how long would that worker need to earn the CEO's yearly pay?`
+				: `By ${clock.time} on day ${clock.day}, ${possessive(shiftName)} CEO has already earned what the median worker makes in a year. So how long would that worker need to earn the CEO's yearly pay?`} />
 	{/if}
 
 	<section id="timeline" class="sheet wide">
@@ -138,7 +138,10 @@
 	</section>
 
 	<!-- Rising insight 2: real history, right after the imagined time of the timeline. -->
-	<ChapterBreak time="10:00 AM" sentence="The gap didn't start this big.">
+	<ChapterBreak
+		time="10:00 AM"
+		tag="History"
+		sentence="An hour into the shift, the question is no longer just how big the gap is, but how it got this way.">
 		<PayGap company={shiftCompany} name={shiftName} minutes={60} />
 	</ChapterBreak>
 
@@ -168,7 +171,10 @@
 	</section>
 
 	<!-- Rising insight 3 -->
-	<ChapterBreak time="11:30 AM" sentence="Every industry has a gap. Some are far bigger." />
+	<ChapterBreak
+		time="11:30 AM"
+		tag="Sectors"
+		sentence="As the morning goes on, zoom out from one company. How does the gap differ across entire industries?" />
 
 	<section id="sectors" class="sheet wide clipping" style:--tilt="-0.6deg">
 		<p class="kicker stamp">{stamp('sectors')} · Sectors</p>
@@ -218,6 +224,11 @@
 	</section>
 
 	<!-- Rising insight 4 -->
+	<ChapterBreak
+		time="12:00 PM"
+		tag="CEO pay or worker pay?"
+		sentence="Before lunch, look inside the gap itself: is it being driven by unusually high CEO pay, unusually low worker pay, or both?" />
+
 	<section id="drivers" class="sheet wide clipping" style:--tilt="0.5deg">
 		<p class="kicker stamp">{stamp('drivers')} · CEO pay or worker pay?</p>
 		<h2>Is the gap caused by high CEO pay or low worker pay?</h2>
@@ -253,7 +264,10 @@
 	</section>
 
 	<!-- Rising insight 5 -->
-	<ChapterBreak time="12:30 PM" tag="Lunch" sentence="Lunch break. What does a paycheck actually cover?">
+	<ChapterBreak
+		time="12:30 PM"
+		tag="Poverty line / Basic needs"
+		sentence="Lunch break. A paycheck is more than a number, it has to cover food, housing, transportation, and health care.">
 		<PayGap company={shiftCompany} name={shiftName} minutes={210} />
 	</ChapterBreak>
 
@@ -280,8 +294,8 @@
 	<!-- Main message -->
 	<ChapterBreak
 		time="2:00 PM"
-		sentence="Same industry. Very different choices."
-		small="Competitors show a smaller gap is possible." />
+		tag="Same industry"
+		sentence="Back from lunch, compare companies doing similar work. If they're in the same sector, how different can their pay gaps still be?" />
 
 	<section id="message" class="sheet">
 		<p class="kicker stamp">{stamp('message')} · The main point</p>
@@ -296,7 +310,10 @@
 	</section>
 
 	<!-- What could be different: where the money went, then what sharing profits would mean. -->
-	<ChapterBreak time="4:00 PM" sentence="So where did the money go?" />
+	<ChapterBreak
+		time="4:00 PM"
+		tag="Where did the money go?"
+		sentence="With one hour left in the shift, ask a bigger question: workers are producing more than ever, so where is that extra value going?" />
 
 	<section id="profits" class="sheet">
 		<p class="kicker stamp">{stamp('profits')} · Where did the money go?</p>
@@ -334,7 +351,10 @@
 	</section>
 
 	<!-- Solution -->
-	<ChapterBreak time="5:00 PM" sentence="Clock out. Here's what your shift was worth.">
+	<ChapterBreak
+		time="5:00 PM"
+		tag="Pay receipt"
+		sentence="Clock out. Now see what this full shift looks like next to the CEO's compensation — and take your company's numbers with you.">
 		<div class="out-card mono" aria-label="Time card: in 9:00 AM, out 5:00 PM">
 			<span>{shiftCompany?.company.toUpperCase() ?? 'AMAZON.COM, INC.'}</span>
 			<span class="in">IN 9:00 AM</span>
@@ -354,6 +374,11 @@
 			<PayReceipt {data} initial={shiftCompany} />
 		{/if}
 	</section>
+
+	<ChapterBreak
+		time="5:20 PM"
+		tag="Take action"
+		sentence="The shift is over, but the numbers can still be useful. Here's how workers can turn them into questions, comparisons, and bargaining points." />
 
 	<section id="action" class="sheet">
 		<p class="kicker stamp">{stamp('action')} · What you can do</p>
@@ -395,8 +420,8 @@
 	<div class="closing">
 		<p class="stamp-night mono">{typicalClock.label}</p>
 		<p>
-			At the typical S&amp;P 500 company, the CEO earned the median worker's year <strong>before lunch on day
-			2</strong>.
+			At the typical S&amp;P 500 company, the CEO has already earned the median worker's entire yearly pay
+			<strong>before lunch on the second day</strong>.
 		</p>
 	</div>
 

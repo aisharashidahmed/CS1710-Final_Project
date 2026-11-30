@@ -146,8 +146,9 @@
 		font-family: var(--font-head);
 		font-stretch: 88%;
 		font-weight: 800;
-		font-size: clamp(1.8rem, 4.4vw, 3.1rem);
-		line-height: 1.1;
+		font-size: clamp(1.45rem, 3.2vw, 2.25rem);
+		line-height: 1.18;
+		max-width: 44rem;
 		text-wrap: balance;
 		text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
 	}
