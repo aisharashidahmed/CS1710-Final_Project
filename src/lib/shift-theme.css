@@ -1,0 +1,87 @@
+/* One Shift theme: the whole site is one workday.
+   Imported once from src/routes/+page.svelte. Tokens here are the only new colors and fonts.
+   Data colors (--ceo, --worker, --company, --sector) stay exactly as +layout.svelte defines them.
+   `:root:root` and `html body` win over +layout.svelte's equal selectors without editing it. */
+
+:root:root {
+	/* Night / desk: dark breaks and the punch clock wall */
+	--night: #141821;
+	--night-2: #1e2430;
+	--on-night: #eef0f4;
+	--on-night-muted: #b4bac6;
+
+	/* Paper: every chart and document surface */
+	--paper: #fbfaf7;
+	--hairline: #dcdfe5;
+	--paper-shadow: 0 1px 2px rgba(20, 24, 33, 0.08), 0 8px 24px rgba(20, 24, 33, 0.12);
+
+	/* Ink: text on paper */
+	--ink: #1d212b;
+	--ink-muted: #5b6170;
+
+	/* Clock amber is reserved for time. It never encodes data.
+	   --amber-ink is the same hue darkened so small time stamps on paper pass WCAG AA. */
+	--amber: #e8a33d;
+	--amber-ink: #8f5a0c;
+
+	/* Sky behind the paper; SkyBackground.svelte sets --sky as the reader scrolls. */
+	--sky-dawn: #2c3d6b;
+	--sky-morning: #f3c58f;
+	--sky-day: #d8e7f4;
+	--sky-afternoon: #f2a46b;
+	--sky-dusk: #3b3160;
+	--sky: var(--sky-dawn);
+
+	/* Existing tokens the charts read, moved off beige so the paper reads as paper. */
+	--bg: var(--paper);
+	--card: #eef1f5;
+
+	--font-head: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+	--font-body: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+	--font-mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+
+	--bar-h: 52px;
+}
+
+html body {
+	background: var(--sky);
+	color: var(--ink);
+	font-family: var(--font-body);
+	font-size: 17px;
+	/* Full-width bands use 100vw; clip keeps the scrollbar from adding a sideways scroll. */
+	overflow-x: clip;
+}
+
+html body h1,
+html body h2,
+html body h3 {
+	font-family: var(--font-head);
+	font-stretch: 88%;
+	font-weight: 800;
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+}
+
+html body button {
+	border-radius: 2px;
+	font-family: var(--font-body);
+}
+
+.mono {
+	font-family: var(--font-mono);
+}
+
+/* A time stamp: amber Plex Mono. On paper it uses the darker amber for contrast. */
+.stamp {
+	font-family: var(--font-mono);
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	color: var(--amber-ink);
+	text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto !important;
+	}
+}

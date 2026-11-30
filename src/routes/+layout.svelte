@@ -6,12 +6,12 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
-	<!-- Fonts: a serif for headings (newspaper feel), a clean sans for text and chart labels. -->
+	<!-- Fonts (One Shift): Archivo for headings and text, IBM Plex Mono for time stamps, cards and receipts. -->
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
 	<link
 		rel="stylesheet"
-		href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap"
+		href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
 	/>
 </svelte:head>
 

@@ -254,7 +254,7 @@
 	h4,
 	legend {
 		margin: 0 0 0.5rem;
-		font-family: 'Source Serif 4', Georgia, serif;
+		font-family: var(--font-head, Georgia, serif);
 		font-size: 1.2rem;
 		font-weight: 700;
 	}
@@ -267,7 +267,7 @@
 		border-radius: 50%;
 		background: var(--sector-dark);
 		color: var(--bg);
-		font-family: 'Source Sans 3', system-ui, sans-serif;
+		font-family: var(--font-body, system-ui, sans-serif);
 		font-size: 0.9rem;
 		vertical-align: 0.1em;
 	}
