@@ -474,6 +474,22 @@
 	#timeline :global(.graphic > figure) {
 		min-width: 0;
 	}
+	/* Narrow screens: the timeline stays pinned under the shift bar and is always on top. The step
+	   cards scroll up from below and slide under it, so text never covers the chart. */
+	@media (max-width: 900px) {
+		#timeline :global(.graphic) {
+			z-index: 3;
+			padding-bottom: 0.5rem;
+			background: var(--paper);
+			box-shadow: 0 6px 10px -6px rgba(20, 24, 33, 0.25);
+		}
+		#timeline :global(.steps) {
+			z-index: 1;
+		}
+		#timeline :global(.step) {
+			background: var(--card);
+		}
+	}
 
 	/* Magazine spreads: every sheet gets a big chapter number, an accent color taken from the sky
 	   of its chapter break, a marker-style headline underline and a drop cap. The accents are
@@ -594,7 +610,7 @@
 		bottom: 0;
 		left: 0.55rem;
 		width: 14px;
-		background: radial-gradient(circle at 50% 50%, var(--sky) 0 5px, transparent 5.5px) 0 0 / 14px 34px repeat-y;
+		background: radial-gradient(circle at 50% 50%, #e4e7ed 0 4px, var(--hairline) 4px 5px, transparent 5.5px) 0 0 / 14px 34px repeat-y;
 		opacity: 0.9;
 	}
 	.punch-stamp {
