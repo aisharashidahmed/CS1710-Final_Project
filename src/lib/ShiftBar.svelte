@@ -1,5 +1,6 @@
 <script>
 	import { clockLabel } from '#lib/shiftClock.js';
+	import { shiftPosition } from '#lib/shiftScroll.js';
 
 	// Shift bar: a thin 9 AM – 5 PM line fixed at the top. Each section is a tick at its shift time
 	// (a link to its #id). A small worker walks along the line as the reader scrolls.
@@ -23,22 +24,11 @@
 		let stopTimer = 0;
 		let stepTimer = 0;
 
-		// Shift time = the current section's time, moving toward the next section's time
-		// as the reader scrolls through it. A section is current once its top passes 40% of the screen.
 		const update = () => {
 			frame = 0;
-			const line = scrollY + innerHeight * 0.4;
-			const tops = sections.map((s) => document.getElementById(s.id)?.getBoundingClientRect().top + scrollY);
-			let i = 0;
-			for (let k = 0; k < tops.length; k++) if (tops[k] != null && tops[k] <= line) i = k;
-			if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) i = sections.length - 1;
-			const a = times[sections[i].id];
-			const next = sections[i + 1];
-			const b = next ? times[next.id] : a;
-			const span = next ? tops[i + 1] - tops[i] : 1;
-			const f = next && span > 0 ? Math.min(1, Math.max(0, (line - tops[i]) / span)) : 0;
-			current = sections[i].id;
-			now = a + (b - a) * f;
+			const pos = shiftPosition(sections, times);
+			current = pos.id;
+			now = pos.minutes;
 		};
 
 		// Two-frame walk while scrolling; standing still otherwise (and always, with reduced motion).

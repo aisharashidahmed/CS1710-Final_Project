@@ -97,7 +97,7 @@
 	<title>The CEO Pay Gap</title>
 </svelte:head>
 
-<SkyBackground />
+<SkyBackground {sections} {times} />
 <ShiftBar {sections} {times} />
 
 <main>
@@ -114,10 +114,7 @@
 			sentence={clock.day === 1
 				? `${possessive(shiftName)} CEO has already earned your whole year.`
 				: `${possessive(shiftName)} CEO earns your whole year by day ${clock.day}.`}
-			small="It took the CEO {durationLabel(clock.workMinutes)} of work."
-		>
-			<PayGap company={shiftCompany} name={shiftName} minutes={clock.workMinutes} variant="calendar" />
-		</ChapterBreak>
+			small="It took the CEO {durationLabel(clock.workMinutes)} of work." />
 	{/if}
 
 	<section id="timeline" class="sheet wide">
@@ -142,7 +139,7 @@
 
 	<!-- Rising insight 2: real history, right after the imagined time of the timeline. -->
 	<ChapterBreak time="10:00 AM" sentence="The gap didn't start this big.">
-		<PayGap company={shiftCompany} name={shiftName} minutes={60} variant="dots" />
+		<PayGap company={shiftCompany} name={shiftName} minutes={60} />
 	</ChapterBreak>
 
 	<section id="history" class="sheet">
@@ -171,9 +168,7 @@
 	</section>
 
 	<!-- Rising insight 3 -->
-	<ChapterBreak time="11:30 AM" sentence="Every industry has a gap. Some are far bigger.">
-		<PayGap company={shiftCompany} name={shiftName} minutes={150} variant="tower" />
-	</ChapterBreak>
+	<ChapterBreak time="11:30 AM" sentence="Every industry has a gap. Some are far bigger." />
 
 	<section id="sectors" class="sheet wide clipping" style:--tilt="-0.6deg">
 		<p class="kicker stamp">{stamp('sectors')} · Sectors</p>
@@ -259,7 +254,7 @@
 
 	<!-- Rising insight 5 -->
 	<ChapterBreak time="12:30 PM" tag="Lunch" sentence="Lunch break. What does a paycheck actually cover?">
-		<PayGap company={shiftCompany} name={shiftName} minutes={210} variant="years" />
+		<PayGap company={shiftCompany} name={shiftName} minutes={210} />
 	</ChapterBreak>
 
 	<section id="poverty" class="sheet clipping" style:--tilt="-0.4deg">
@@ -286,10 +281,7 @@
 	<ChapterBreak
 		time="2:00 PM"
 		sentence="Same industry. Very different choices."
-		small="Competitors show a smaller gap is possible."
-	>
-		<PayGap company={shiftCompany} name={shiftName} minutes={300} variant="race" />
-	</ChapterBreak>
+		small="Competitors show a smaller gap is possible." />
 
 	<section id="message" class="sheet">
 		<p class="kicker stamp">{stamp('message')} · The main point</p>
@@ -304,9 +296,7 @@
 	</section>
 
 	<!-- What could be different: where the money went, then what sharing profits would mean. -->
-	<ChapterBreak time="4:00 PM" sentence="So where did the money go?">
-		<PayGap company={shiftCompany} name={shiftName} minutes={420} variant="meter" />
-	</ChapterBreak>
+	<ChapterBreak time="4:00 PM" sentence="So where did the money go?" />
 
 	<section id="profits" class="sheet">
 		<p class="kicker stamp">{stamp('profits')} · Where did the money go?</p>
@@ -350,7 +340,7 @@
 			<span class="in">IN 9:00 AM</span>
 			<span class="out">OUT 5:00 PM</span>
 		</div>
-		<PayGap company={shiftCompany} name={shiftName} minutes={480} variant="checks" />
+		<PayGap company={shiftCompany} name={shiftName} minutes={480} />
 	</ChapterBreak>
 
 	<section id="receipt" class="sheet">
@@ -442,10 +432,10 @@
 	}
 
 	/* Clock in: the dark wall, full width. */
+	/* Clock in: open sky (the sun is just rising behind the skyline), full width. */
 	.wall {
 		width: 100vw;
 		margin-left: calc(50% - 50vw);
-		background: var(--night);
 	}
 
 	/* Paper sheets for every chart and document. */
@@ -733,7 +723,8 @@
 		margin: 0 auto;
 		padding: 1rem 0 3rem;
 		font-size: 0.85rem;
-		color: var(--on-night-muted);
+		color: var(--on-night);
+		text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
 	}
 	footer a {
 		color: inherit;

@@ -119,9 +119,10 @@ src/lib/               charts and helpers
   shiftClock.js        One Shift time math: the data clock (when the CEO has earned the worker's year)
   PunchClock.svelte    clock-in screen: wall clock, time card, company switch, live counters
   ShiftBar.svelte      9 AM–5 PM shift bar with section ticks and the walking worker
-  ChapterBreak.svelte  sky-colored flip-clock break between chapters (sun, clouds, skyline)
-  PayGap.svelte        "since 9 AM" CEO vs. worker pay graphic inside each break (7 variants)
-  SkyBackground.svelte page background that moves from dawn to dusk as the reader scrolls
+  ChapterBreak.svelte  see-through flip-clock break between chapters
+  PayGap.svelte        "running total since 9 AM" price tags at 10 AM, lunch and clock-out
+  SkyBackground.svelte full-screen sky: one sun rises and sets with the shift clock, skyline, moon
+  shiftScroll.js       current shift time from the scroll position (shared by ShiftBar and the sky)
   TimelineStory.svelte scroll story around the timeline
   PyramidTimeline.svelte  start-year timeline (unit chart)
   TimeCompare.svelte   years, careers and CEO time for one company
